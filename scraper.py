@@ -9,32 +9,16 @@ import pytz
 
 import os 
 import pathlib
+import os
+
 
 # %%
 
 
-##
-def dumper(path, name, frame):
-    with open(f'{path}/{name}.csv', 'w') as f:
-        frame.to_csv(f, index=False, header=True)
-
-##
-def rand_delay(num):
-  import random 
-  import time 
-  rando = random.random() * num
-  print(rando)
-  time.sleep(rando)
-
-##
-def check_if_there(pathos, to_check):
-    if pathos[-1] != '/':
-        pathos += '/'
-
-    folds = os.listdir(pathos)
-
-    if to_check not in folds:
-        os.mkdir(f"{pathos}{to_check}")
+def save_df(df, folder="data"):
+    os.makedirs(folder, exist_ok=True)
+    path = os.path.join(folder, f"{datetime.datetime.now():%Y-%m}.csv")
+    df.to_csv(path, mode="a" if os.path.exists(path) else "w", header=not os.path.exists(path), index=False)
     
 
 # %%
@@ -48,26 +32,32 @@ scrape_hour = today.astimezone(pytz.timezone("Australia/Brisbane")).strftime('%H
 pathos = pathlib.Path(__file__).parent
 os.chdir(pathos)
 
-#%%
+# %%
 
-headers = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/105.0.0.0 Safari/537.36",
-'Accept-Language': "en-GB,en-US;q=0.9,en;q=0.8",
-"Referer": 'https://www.google.com',
-"DNT":'1'}
+headers = {
+    'accept': 'application/json, text/javascript, */*; q=0.01',
+    'user-agent': 'Mozilla/5.0',
+}
+
+url = 'https://www.asx.com.au/content/dam/asx/data/yield_curve.csv'
+
+response = requests.get(url, headers=headers)
+
+print(response.status_code)
+print(response.text[:200])
 
 
-#%%
+# %%
+import json 
+jsony = json.loads(response.text)
 
-### Do initial scrape to get numbers
+print(jsony.keys())
+# ['Crnt_Stlmnt_Dt', 'RBA_Trgt_Cash_Rate', 'months']
 
-urlo = ''
+df = pd.DataFrame(jsony['months'])
+df['Scraped'] = jsony['Crnt_Stlmnt_Dt']
 
-r = requests.get(urlo, headers = headers)
 
-#soup = bs(r.text, 'html.parser')
+save_df(df)
 
-#%%
-
-print(r.text)
-print(r.status_code)
 # %%
