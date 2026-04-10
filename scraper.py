@@ -13,11 +13,18 @@ import json
 # %%
 
 
-def save_df(df, folder="data/raw"):
+def save_df(df, folder="data/raw", dedupe_cols=None):
     os.makedirs(folder, exist_ok=True)
     path = os.path.join(folder, f"{datetime.datetime.now():%Y-%m}.csv")
-    df.to_csv(path, mode="a" if os.path.exists(path) else "w", header=not os.path.exists(path), index=False)
-    
+
+    if os.path.exists(path):
+        existing = pd.read_csv(path)
+        df = pd.concat([existing, df], ignore_index=True)
+        if dedupe_cols:
+            df = df.drop_duplicates(subset=dedupe_cols)
+        df.to_csv(path, index=False)
+    else:
+        df.to_csv(path, index=False)
 
 # %%
 
@@ -50,7 +57,7 @@ df = pd.DataFrame(jsony['months'])
 df['Scraped'] = jsony['Crnt_Stlmnt_Dt']
 
 
-save_df(df)
+save_df(df, dedupe_cols=['Scraped', 'Expiry_Month'])
 
 with open('data/latest.csv', 'w') as f:
     df.to_csv(f, index=False, header=True)
