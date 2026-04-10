@@ -2,30 +2,22 @@
 import pandas as pd 
 
 import requests
-#from bs4 import BeautifulSoup as bs å
 
 import datetime 
 import pytz
 
 import os 
 import pathlib
-import os
-
+import json 
 
 # %%
 
 
-def save_df(df, folder="data"):
+def save_df(df, folder="data/raw"):
     os.makedirs(folder, exist_ok=True)
     path = os.path.join(folder, f"{datetime.datetime.now():%Y-%m}.csv")
     df.to_csv(path, mode="a" if os.path.exists(path) else "w", header=not os.path.exists(path), index=False)
     
-
-# %%
-
-today = datetime.datetime.now()
-scrape_date_stemmo = today.astimezone(pytz.timezone("Australia/Brisbane")).strftime('%Y%m%d')
-scrape_hour = today.astimezone(pytz.timezone("Australia/Brisbane")).strftime('%H')
 
 # %%
 
@@ -48,7 +40,7 @@ print(response.text[:200])
 
 
 # %%
-import json 
+
 jsony = json.loads(response.text)
 
 print(jsony.keys())
@@ -59,5 +51,8 @@ df['Scraped'] = jsony['Crnt_Stlmnt_Dt']
 
 
 save_df(df)
+
+with open('data/latest.csv', 'w') as f:
+    df.to_csv(f, index=False, header=True)
 
 # %%
