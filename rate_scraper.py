@@ -62,8 +62,8 @@ frame.drop(columns={'Related Documents'}, inplace=True)
 frame.rename(columns={'Effective Date': "Date", 
 'Change%\xa0points': "Change", 'Cash rate target %': "Rate"}, inplace=True)
 
-print(frame)
-print(frame.columns.tolist())
+# print(frame)
+# print(frame.columns.tolist())
 
 frame['Scraped'] = scrape_date_stemmo
 
