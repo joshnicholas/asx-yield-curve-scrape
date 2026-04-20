@@ -1,0 +1,62 @@
+name: Biweekly Tuesday script
+
+on:
+  schedule:
+    - cron: '0 5 * * 2'   # Every Tuesday at 05:00 UTC (~3pm Sydney AEST)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  run-first-third-tuesday:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check if 1st or 3rd Tuesday (Sydney time)
+        id: check
+        run: |
+          DAY=$(TZ=Australia/Sydney date +%d)
+          DAY=$((10#$DAY))
+
+          if [ "$DAY" -le 7 ] || ([ "$DAY" -ge 15 ] && [ "$DAY" -le 21 ]); then
+            echo "run=true" >> $GITHUB_OUTPUT
+          else
+            echo "run=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Check out repo
+        if: steps.check.outputs.run == 'true'
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        if: steps.check.outputs.run == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        if: steps.check.outputs.run == 'true'
+        run: pip install -r requirements.txt
+
+      - name: Run script
+        if: steps.check.outputs.run == 'true'
+        run: python rate_scraper.py
+
+      - name: Commit and push if changed
+        if: steps.check.outputs.run == 'true'
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+
+          git add -A
+
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+            exit 0
+          fi
+
+          git commit -m "Update biweekly data"
+          git push origin HEAD:${GITHUB_REF#refs/heads/}
