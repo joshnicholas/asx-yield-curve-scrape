@@ -9,7 +9,7 @@ from bs4 import BeautifulSoup as bs
 import os 
 import pathlib
 import json 
-
+from io import StringIO
 # %%
 
 today = datetime.datetime.now()
@@ -50,7 +50,8 @@ finder = soup.find('table', id='datatable')
 # print(type(str(finder)))
 
 # print
-frame = pd.read_html(str(finder))[0]
+frame = pd.read_html(StringIO(str(finder)))[0]
+# frame = pd.read_html(str(finder))[0]
 # ['Effective Date', 'Change%\xa0points', 'Cash rate target %', 'Related Documents']
 
 frame['Cash rate target %'] = pd.to_numeric(frame['Cash rate target %'], errors='coerce')
