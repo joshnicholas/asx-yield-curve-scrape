@@ -14,21 +14,7 @@ import json
 
 today = datetime.datetime.now()
 scrape_date_stemmo = today.astimezone(pytz.timezone("Australia/Brisbane")).strftime('%Y%m%d')
-
-# %%
-
-def save_df(df, folder="rates/raw", dedupe_cols=None):
-    os.makedirs(folder, exist_ok=True)
-    path = os.path.join(folder, f"{datetime.datetime.now():%Y-%m}.csv")
-
-    if os.path.exists(path):
-        existing = pd.read_csv(path)
-        df = pd.concat([existing, df], ignore_index=True)
-        if dedupe_cols:
-            df = df.drop_duplicates(subset=dedupe_cols)
-        df.to_csv(path, index=False)
-    else:
-        df.to_csv(path, index=False)
+scrape_month = today.astimezone(pytz.timezone("Australia/Brisbane")).strftime('%Y-%m')
 
 # %%
 
@@ -84,7 +70,9 @@ frame['Scraped'] = scrape_date_stemmo
 # %%
 
 
-save_df(frame, dedupe_cols=['Rate', 'Date'])
+with open(f'rates/raw/{scrape_month}.csv', 'w') as f:
+    frame.to_csv(f, index=False, header=True)
+
 
 with open('rates/latest.csv', 'w') as f:
     frame.to_csv(f, index=False, header=True)
